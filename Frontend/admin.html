@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CleanEase Admin Dashboard - Manage bookings, customers, and cleaners.">
+    <meta name="keywords" content="admin dashboard, management, bookings, cleaners">
+    <title>Admin Dashboard - CleanEase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root {
+            --primary: #1a3a52;
+            --primary-light: #2c5573;
+            --accent: #d4a574;
+            --accent-light: #e8c9a0;
+            --text-dark: #1a1a1a;
+            --text-light: #666;
+            --bg-light: #f8f9fa;
+            --white: #ffffff;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-light);
+        }
+
+        /* Admin Sidebar */
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .admin-sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .admin-logo {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-logo h2 {
+            font-family: 'Crimson Pro', serif;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-logo h2 i {
+            color: var(--accent);
+        }
+
+        .admin-menu {
+            list-style: none;
+        }
+
+        .admin-menu li {
+            margin-bottom: 0.5rem;
+        }
+
+        .admin-menu a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .admin-menu a:hover,
+        .admin-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--accent);
+        }
+
+        .admin-menu a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .admin-menu .badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        /* Admin Main Content */
+        .admin-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .admin-header h1 {
+            font-family: 'Crimson Pro', serif;
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .admin-header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .admin-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .admin-btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+        }
+
+        .admin-btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .admin-btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .stat-card.blue::before { background: var(--info); }
+        .stat-card.green::before { background: var(--success); }
+        .stat-card.orange::before { background: var(--warning); }
+        .stat-card.red::before { background: var(--danger); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .updates-panel {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 18px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.06);
+            margin-bottom: 2rem;
+        }
+
+        .updates-panel h3 {
+            font-size: 1.35rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .action-summary {
+            color: var(--text-light);
+            line-height: 1.7;
+            font-size: 0.98rem;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card.blue .stat-icon { background: rgba(52, 152, 219, 0.1); color: var(--info); }
+        .stat-card.green .stat-icon { background: rgba(39, 174, 96, 0.1); color: var(--success); }
+        .stat-card.orange .stat-icon { background: rgba(243, 156, 18, 0.1); color: var(--warning); }
+        .stat-card.red .stat-icon { background: rgba(231, 76, 60, 0.1); color: var(--danger); }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .stat-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .stat-change.up {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .stat-change.down {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        /* Tables */
+        .admin-table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-header h3 {
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .table-search {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-light);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        .table-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--bg-light);
+        }
+
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--bg-light);
+        }
+
+        table tr:hover {
+            background: var(--bg-light);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-badge.pending {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .status-badge.completed {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.cancelled {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .action-btn.view {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--info);
+        }
+
+        .action-btn.edit {
+            background: rgba(212, 165, 116, 0.1);
+            color: var(--accent);
+        }
+
+        .action-btn.delete {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Cleaner Cards */
+        .cleaners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .cleaner-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+
+        .cleaner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .cleaner-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .cleaner-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            font-weight: 600;
+        }
+
+        .cleaner-info h4 {
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .cleaner-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--warning);
+        }
+
+        .cleaner-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 1rem 0;
+            border-top: 1px solid var(--bg-light);
+            border-bottom: 1px solid var(--bg-light);
+            margin-bottom: 1rem;
+        }
+
+        .cleaner-stat {
+            text-align: center;
+        }
+
+        .cleaner-stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .cleaner-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        .cleaner-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .cleaner-actions button {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-view-profile {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-reviews {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* Charts placeholder */
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-header h3 {
+            color: var(--primary);
+        }
+
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chart-placeholder i {
+            font-size: 3rem;
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .admin-sidebar {
+                width: 80px;
+            }
+            .admin-main {
+                margin-left: 80px;
+            }
+            .admin-logo h2 span {
+                display: none;
+            }
+            .admin-menu a span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+            .admin-main {
+                margin-left: 0;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-wrapper">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <h2><i class="fas fa-sparkle"></i> <span>CleanEase</span></h2>
+            </div>
+            <ul class="admin-menu">
+                <li><a href="#" class="active"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="#bookings"><i class="fas fa-calendar-check"></i> <span>Bookings</span> <span class="badge">12</span></a></li>
+                <li><a href="#customers-section"><i class="fas fa-users"></i> <span>Customers</span></a></li>
+                <li><a href="#cleaners-section"><i class="fas fa-broom"></i> <span>Cleaners</span></a></li>
+                <li><a href="#reviews-section"><i class="fas fa-star"></i> <span>Reviews</span></a></li>
+                <li><a href="#services-section"><i class="fas fa-concierge-bell"></i> <span>Services</span></a></li>
+                <li><a href="#job-applications-section"><i class="fas fa-user-plus"></i> <span>Job Applications</span><span class="badge" id="appBadge">0</span></a></li>
+                <li><a href="#payments-section"><i class="fas fa-credit-card"></i> <span>Payments</span></a></li>
+                <li><a href="#reports-section"><i class="fas fa-chart-bar"></i> <span>Reports</span></a></li>
+                <li><a href="#settings-section"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li><a href="index.html"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1><i class="fas fa-chart-line"></i> Admin Dashboard</h1>
+                <div class="admin-header-actions">
+                    <button class="admin-btn admin-btn-outline" id="notificationBtn" onclick="openNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="admin-btn admin-btn-primary" id="addNewBtn" onclick="openAddModal('cleaner')">
+                        <i class="fas fa-plus"></i> Add New
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">Total Bookings</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> 12% this month</div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Active Customers</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> 8% this month</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon"><i class="fas fa-broom"></i></div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Active Cleaners</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> 2 new</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-value">4.8</div>
+                    <div class="stat-label">Average Rating</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> 0.2</div>
+                </div>
+            </div>
+
+            <div class="updates-panel">
+                <h3><i class="fas fa-history"></i> Recent Admin Actions</h3>
+                <div id="adminActionSummary" class="action-summary">
+                    No actions yet. When you add a cleaner or service, the latest activity will appear here.
+                </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="admin-table-container" id="bookings">
+                <div class="table-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Recent Bookings</h3>
+                    <div class="table-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="bookingSearch" placeholder="Search by name, address, service..." onkeyup="searchBookings()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Address</th>
+                            <th>Cleaner</th>
+                            <th>Date & Time</th>
+                            <th>Price</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsTableBody">
+                        <tr>
+                            <td>#BK-001</td>
+                            <td><strong>John Smith</strong><br><small style="color: var(--text-light);">(555) 123-4567</small></td>
+                            <td>Deep Cleaning</td>
+                            <td>123 Oak Street, New York, NY 10001</td>
+                            <td>Maria Garcia</td>
+                            <td>Apr 28, 2026<br><small>10:00 AM</small></td>
+                            <td>$180</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> Pending</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewBookingDetails('#BK-001', 'John Smith', 'Deep Cleaning', '123 Oak Street', 'Maria Garcia', 'Apr 28, 2026', '$180', 'pending')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editBooking('#BK-001')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteBooking('#BK-001', 'John Smith')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Cleaners Management -->
+            <div class="admin-table-container" id="cleaners-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-broom"></i> Our Cleaners</h3>
+                    <button class="admin-btn admin-btn-primary" onclick="openAddModal('cleaner')">
+                        <i class="fas fa-plus"></i> Add Cleaner
+                    </button>
+                </div>
+                <div class="cleaners-grid">
+                    <div class="cleaner-card" onclick="viewCleanerProfile('Maria Garcia')" style="cursor: pointer;">
+                        <div class="cleaner-header">
+                            <div class="cleaner-avatar">MG</div>
+                            <div class="cleaner-info">
+                                <h4>Maria Garcia</h4>
+                                <div class="cleaner-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(48 reviews)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cleaner-stats">
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">124</div>
+                                <div class="cleaner-stat-label">Jobs</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">98%</div>
+                                <div class="cleaner-stat-label">Rating</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">2yr</div>
+                                <div class="cleaner-stat-label">Experience</div>
+                            </div>
+                        </div>
+                        <div class="cleaner-actions">
+                            <button class="btn-view-profile" onclick="event.stopPropagation(); viewCleanerProfile('Maria Garcia')"><i class="fas fa-user"></i> Profile</button>
+                            <button class="btn-reviews" onclick="event.stopPropagation();"><i class="fas fa-star"></i> Reviews</button>
+                        </div>
+                    </div>
+
+                    <div class="cleaner-card" onclick="viewCleanerProfile('David Chen')" style="cursor: pointer;">
+                        <div class="cleaner-header">
+                            <div class="cleaner-avatar">DC</div>
+                            <div class="cleaner-info">
+                                <h4>David Chen</h4>
+                                <div class="cleaner-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    <span>(36 reviews)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cleaner-stats">
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">89</div>
+                                <div class="cleaner-stat-label">Jobs</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">95%</div>
+                                <div class="cleaner-stat-label">Rating</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">1yr</div>
+                                <div class="cleaner-stat-label">Experience</div>
+                            </div>
+                        </div>
+                        <div class="cleaner-actions">
+                            <button class="btn-view-profile" onclick="event.stopPropagation(); viewCleanerProfile('David Chen')"><i class="fas fa-user"></i> Profile</button>
+                            <button class="btn-reviews" onclick="event.stopPropagation();"><i class="fas fa-star"></i> Reviews</button>
+                        </div>
+                    </div>
+
+                    <div class="cleaner-card" onclick="viewCleanerProfile('Lisa Brown')" style="cursor: pointer;">
+                        <div class="cleaner-header">
+                            <div class="cleaner-avatar">LB</div>
+                            <div class="cleaner-info">
+                                <h4>Lisa Brown</h4>
+                                <div class="cleaner-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <span>(52 reviews)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cleaner-stats">
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">156</div>
+                                <div class="cleaner-stat-label">Jobs</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">99%</div>
+                                <div class="cleaner-stat-label">Rating</div>
+                            </div>
+                            <div class="cleaner-stat">
+                                <div class="cleaner-stat-value">3yr</div>
+                                <div class="cleaner-stat-label">Experience</div>
+                            </div>
+                        </div>
+                        <div class="cleaner-actions">
+                            <button class="btn-view-profile" onclick="event.stopPropagation(); viewCleanerProfile('Lisa Brown')"><i class="fas fa-user"></i> Profile</button>
+                            <button class="btn-reviews" onclick="event.stopPropagation();"><i class="fas fa-star"></i> Reviews</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Management -->
+            <div class="admin-table-container" id="customers-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-users"></i> Our Customers</h3>
+                    <div class="table-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="customerSearch" placeholder="Search customers..." onkeyup="searchCustomers()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Address</th>
+                            <th>Total Bookings</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTableBody">
+                        <tr>
+                            <td>#CUS-001</td>
+                            <td>John Smith</td>
+                            <td>john.smith@email.com</td>
+                            <td>(555) 123-4567</td>
+                            <td>123 Oak Street, New York, NY 10001</td>
+                            <td>12</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" onclick="viewCustomerDetails('John Smith')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" onclick="editCustomer('John Smith')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCustomer('John Smith')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#CUS-002</td>
+                            <td>Sarah Johnson</td>
+                            <td>sarah.j@email.com</td>
+                            <td>(555) 234-5678</td>
+                            <td>456 Maple Ave, Brooklyn, NY 11201</td>
+                            <td>8</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" onclick="viewCustomerDetails('Sarah Johnson')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" onclick="editCustomer('Sarah Johnson')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCustomer('Sarah Johnson')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#CUS-003</td>
+                            <td>Mike Wilson</td>
+                            <td>mike.wilson@email.com</td>
+                            <td>(555) 345-6789</td>
+                            <td>789 Pine Road, Queens, NY 11375</td>
+                            <td>5</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> New</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" onclick="viewCustomerDetails('Mike Wilson')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" onclick="editCustomer('Mike Wilson')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCustomer('Mike Wilson')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#CUS-004</td>
+                            <td>Emily Davis</td>
+                            <td>emily.d@email.com</td>
+                            <td>(555) 456-7890</td>
+                            <td>321 Elm Street, Manhattan, NY 10002</td>
+                            <td>15</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" onclick="viewCustomerDetails('Emily Davis')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" onclick="editCustomer('Emily Davis')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCustomer('Emily Davis')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#CUS-005</td>
+                            <td>Robert Brown</td>
+                            <td>robert.b@email.com</td>
+                            <td>(555) 567-8901</td>
+                            <td>654 Cedar Lane, Bronx, NY 10451</td>
+                            <td>3</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> New</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" onclick="viewCustomerDetails('Robert Brown')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" onclick="editCustomer('Robert Brown')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" onclick="deleteCustomer('Robert Brown')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reviews Management -->
+            <div class="admin-table-container" id="reviews-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-star"></i> Customer Reviews</h3>
+                    <div class="table-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search reviews...">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Review ID</th>
+                            <th>Customer</th>
+                            <th>Cleaner</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#REV-001</td>
+                            <td>John Smith</td>
+                            <td>Maria Garcia</td>
+                            <td><div class="cleaner-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></td>
+                            <td>Excellent service! Very professional and thorough.</td>
+                            <td>Apr 28, 2026</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Published</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewReviewDetails('#REV-001', 'John Smith', 'Maria Garcia', '5 stars', 'Excellent service! Very professional and thorough.', 'Apr 28, 2026')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editReview('#REV-001')"><i class="fas fa-edit"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#REV-002</td>
+                            <td>Sarah Johnson</td>
+                            <td>David Chen</td>
+                            <td><div class="cleaner-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div></td>
+                            <td>Great job! Will definitely book again.</td>
+                            <td>Apr 27, 2026</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Published</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewReviewDetails('#REV-002', 'Sarah Johnson', 'David Chen', '4.5 stars', 'Great job! Will definitely book again.', 'Apr 27, 2026')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editReview('#REV-002')"><i class="fas fa-edit"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#REV-003</td>
+                            <td>Mike Wilson</td>
+                            <td>Lisa Brown</td>
+                            <td><div class="cleaner-rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></td>
+                            <td>Outstanding work! Exceeded my expectations.</td>
+                            <td>Apr 26, 2026</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> Pending</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewReviewDetails('#REV-003', 'Mike Wilson', 'Lisa Brown', '5 stars', 'Outstanding work! Exceeded my expectations.', 'Apr 26, 2026')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editReview('#REV-003')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Publish" onclick="publishReview('#REV-003')"><i class="fas fa-paper-plane"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Services Management -->
+            <div class="admin-table-container" id="services-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-concierge-bell"></i> Our Services</h3>
+                    <button class="admin-btn admin-btn-primary" onclick="openAddModal('service')">
+                        <i class="fas fa-plus"></i> Add Service
+                    </button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Service ID</th>
+                            <th>Service Name</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#SVC-001</td>
+                            <td>Regular Cleaning</td>
+                            <td>Weekly/bi-weekly cleaning service for maintaining cleanliness</td>
+                            <td>$80 - $150</td>
+                            <td>2-3 hours</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewServiceDetails('#SVC-001', 'Regular Cleaning', 'Weekly/bi-weekly cleaning service for maintaining cleanliness', '$80 - $150', '2-3 hours')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editService('#SVC-001', 'Regular Cleaning')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteService('#SVC-001', 'Regular Cleaning')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#SVC-002</td>
+                            <td>Deep Cleaning</td>
+                            <td>Thorough cleaning including hard-to-reach areas</td>
+                            <td>$150 - $300</td>
+                            <td>4-6 hours</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewServiceDetails('#SVC-002', 'Deep Cleaning', 'Thorough cleaning including hard-to-reach areas', '$150 - $300', '4-6 hours')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editService('#SVC-002', 'Deep Cleaning')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteService('#SVC-002', 'Deep Cleaning')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#SVC-003</td>
+                            <td>Move In/Out Cleaning</td>
+                            <td>Complete cleaning for moving properties</td>
+                            <td>$200 - $400</td>
+                            <td>6-8 hours</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewServiceDetails('#SVC-003', 'Move In/Out Cleaning', 'Complete cleaning for moving properties', '$200 - $400', '6-8 hours')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editService('#SVC-003', 'Move In/Out Cleaning')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteService('#SVC-003', 'Move In/Out Cleaning')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#SVC-004</td>
+                            <td>Window Cleaning</td>
+                            <td>Professional interior and exterior window cleaning</td>
+                            <td>$50 - $100</td>
+                            <td>1-2 hours</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Active</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewServiceDetails('#SVC-004', 'Window Cleaning', 'Professional interior and exterior window cleaning', '$50 - $100', '1-2 hours')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editService('#SVC-004', 'Window Cleaning')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteService('#SVC-004', 'Window Cleaning')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#SVC-005</td>
+                            <td>Construction Cleaning</td>
+                            <td>Post-construction cleanup service</td>
+                            <td>$250 - $500</td>
+                            <td>8-10 hours</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> New</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Details" onclick="viewServiceDetails('#SVC-005', 'Construction Cleaning', 'Post-construction cleanup service', '$250 - $500', '8-10 hours')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Edit" onclick="editService('#SVC-005', 'Construction Cleaning')"><i class="fas fa-edit"></i></button>
+                                    <button class="action-btn delete" title="Delete" onclick="deleteService('#SVC-005', 'Construction Cleaning')"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Job Applications Section -->
+            <div class="admin-table-container" id="job-applications-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-user-plus"></i> Job Applications</h3>
+                    <button class="admin-btn admin-btn-primary" onclick="refreshJobApplications()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Experience</th>
+                            <th>Submitted</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobApplicationsBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Payment Transactions Section -->
+            <div class="admin-table-container" id="payments-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-credit-card"></i> Payment Transactions</h3>
+                    <div class="table-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="paymentSearch" placeholder="Search transactions..." onkeyup="searchPayments()">
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Customer</th>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td>#TXN-001</td>
+                            <td>John Smith</td>
+                            <td>Deep Cleaning</td>
+                            <td>$250</td>
+                            <td><i class="fas fa-university"></i> Bank Transfer</td>
+                            <td>Apr 28, 2026</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Completed</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Receipt" onclick="viewPaymentReceipt('#TXN-001')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Download" onclick="downloadReceipt('#TXN-001')"><i class="fas fa-download"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#TXN-002</td>
+                            <td>Sarah Johnson</td>
+                            <td>Regular Cleaning</td>
+                            <td>$80</td>
+                            <td><i class="fas fa-mobile-alt"></i> JazzCash</td>
+                            <td>Apr 27, 2026</td>
+                            <td><span class="status-badge completed"><i class="fas fa-check"></i> Completed</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Receipt" onclick="viewPaymentReceipt('#TXN-002')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Download" onclick="downloadReceipt('#TXN-002')"><i class="fas fa-download"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>#TXN-003</td>
+                            <td>Mike Wilson</td>
+                            <td>Window Cleaning</td>
+                            <td>$120</td>
+                            <td><i class="fas fa-wallet"></i> Easypaisa</td>
+                            <td>Apr 26, 2026</td>
+                            <td><span class="status-badge pending"><i class="fas fa-clock"></i> Pending</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn view" title="View Receipt" onclick="viewPaymentReceipt('#TXN-003')"><i class="fas fa-eye"></i></button>
+                                    <button class="action-btn edit" title="Mark Complete" onclick="markPaymentComplete('#TXN-003')"><i class="fas fa-check"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="admin-table-container" id="reports-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-chart-bar"></i> Reports & Analytics</h3>
+                    <div class="table-search">
+                        <i class="fas fa-download"></i>
+                        <input type="text" placeholder="Generate reports...">
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                        <div class="stat-value">$12,450</div>
+                        <div class="stat-label">Total Revenue (This Month)</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 15% vs last month</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fas fa-user-plus"></i></div>
+                        <div class="stat-value">89</div>
+                        <div class="stat-label">New Customers</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 23% vs last month</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+                        <div class="stat-value">96%</div>
+                        <div class="stat-label">Customer Satisfaction</div>
+                        <div class="stat-change up"><i class="fas fa-arrow-up"></i> 2% vs last month</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-value">2.5h</div>
+                        <div class="stat-label">Avg. Service Duration</div>
+                        <div class="stat-change down"><i class="fas fa-arrow-down"></i> 10min vs last month</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Monthly Bookings Trend</h3>
+                    </div>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-area"></i>
+                        <p>Booking trends visualization - 156 total bookings this month</p>
+                        <div style="display: flex; gap: 2rem; margin-top: 1rem;">
+                            <div style="text-align: center;"><strong>45%</strong><br><small>Regular Cleaning</small></div>
+                            <div style="text-align: center;"><strong>25%</strong><br><small>Deep Cleaning</small></div>
+                            <div style="text-align: center;"><strong>15%</strong><br><small>Move In/Out</small></div>
+                            <div style="text-align: center;"><strong>15%</strong><br><small>Other Services</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="admin-table-container" id="settings-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-bell"></i> Notification Settings</h4>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 18px; height: 18px;"> Email notifications for new bookings
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 18px; height: 18px;"> Email notifications for new reviews
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" checked style="width: 18px; height: 18px;"> Email notifications for customer messages
+                            </label>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" style="width: 18px; height: 18px;"> Daily summary email
+                            </label>
+                        </div>
+                        <button class="admin-btn admin-btn-primary" style="margin-top: 1rem;" onclick="saveNotificationSettings()">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-user-shield"></i> Account Settings</h4>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Admin Name</label>
+                            <input type="text" value="Admin User" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Profile Picture</label>
+                            <input type="file" id="adminProfilePicture" accept="image/*" onchange="previewAdminImage(event)" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div id="adminProfilePicturePreview" style="display: none; margin-bottom: 1rem;">
+                            <img src="" alt="Admin Preview" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email</label>
+                            <input type="email" value="admin@cleanease.com" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Change Password</label>
+                            <input type="password" placeholder="New password" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 0.5rem;">
+                            <input type="password" placeholder="Confirm password" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <button class="admin-btn admin-btn-primary" onclick="saveAccountSettings()">
+                            <i class="fas fa-save"></i> Update Profile
+                        </button>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-globe"></i> Business Settings</h4>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Business Name</label>
+                            <input type="text" value="CleanEase Services" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Phone Number</label>
+                            <input type="tel" value="(555) 000-0000" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Working Hours</label>
+                            <select style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                                <option>24/7</option>
+                                <option selected>8 AM - 8 PM</option>
+                                <option>9 AM - 6 PM</option>
+                            </select>
+                        </div>
+                        <button class="admin-btn admin-btn-primary" onclick="saveBusinessSettings()">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 12px;">
+                        <h4 style="color: var(--primary); margin-bottom: 1rem;"><i class="fas fa-credit-card"></i> Payment Methods</h4>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <span><i class="fas fa-university"></i> Bank Transfer</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <span><i class="fas fa-mobile-alt"></i> JazzCash</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox" checked>
+                                <span><i class="fab fa-paypal"></i> PayPal</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox">
+                                <span><i class="fab fa-stripe"></i> Stripe</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                                <input type="checkbox">
+                                <span><i class="fas fa-money-bill-wave"></i> Cash on Delivery</span>
+                            </label>
+                        </div>
+                        <button class="admin-btn admin-btn-primary" style="margin-top: 1rem;" onclick="savePaymentSettings()">
+                            <i class="fas fa-save"></i> Update Payment Methods
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add New Modal -->
+    <div id="addModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Add New</h3>
+                <button onclick="closeAddModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="modalContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cleaner Profile Modal -->
+    <div id="cleanerProfileModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-user"></i> Cleaner Profile</h3>
+                <button onclick="closeCleanerProfile()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="cleanerProfileContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div id="customerDetailsModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-user"></i> Customer Details</h3>
+                <button onclick="closeCustomerDetails()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="customerDetailsContent">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Panel -->
+    <div id="notificationsPanel" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-bell"></i> Notifications</h3>
+                <button onclick="closeNotifications()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+            <div id="notificationsContent">
+                <div style="padding: 1rem; border-left: 3px solid var(--info); background: var(--bg-light); margin-bottom: 1rem; border-radius: 0 8px 8px 0;">
+                    <strong>New Booking</strong><br>
+                    <small>John Smith booked Deep Cleaning for tomorrow</small>
+                    <br><small style="color: var(--text-light);">2 minutes ago</small>
+                </div>
+                <div style="padding: 1rem; border-left: 3px solid var(--success); background: var(--bg-light); margin-bottom: 1rem; border-radius: 0 8px 8px 0;">
+                    <strong>Review Received</strong><br>
+                    <small>Sarah Johnson gave 5-star rating to Maria Garcia</small>
+                    <br><small style="color: var(--text-light);">1 hour ago</small>
+                </div>
+                <div style="padding: 1rem; border-left: 3px solid var(--warning); background: var(--bg-light); margin-bottom: 1rem; border-radius: 0 8px 8px 0;">
+                    <strong>New Customer</strong><br>
+                    <small>Mike Wilson registered as a new customer</small>
+                    <br><small style="color: var(--text-light);">3 hours ago</small>
+                </div>
+                <div style="padding: 1rem; border-left: 3px solid var(--danger); background: var(--bg-light); margin-bottom: 1rem; border-radius: 0 8px 8px 0;">
+                    <strong>Cancelled Booking</strong><br>
+                    <small>Lisa Anderson cancelled booking #BK-045</small>
+                    <br><small style="color: var(--text-light);">5 hours ago</small>
+                </div>
+            </div>
+            <button class="admin-btn admin-btn-outline" style="width: 100%; margin-top: 1rem;" onclick="markAllAsRead()">
+                <i class="fas fa-check-double"></i> Mark All as Read
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshJobApplications(false);
+        });
+
+        // ============ BOOKING MANAGEMENT ============
+        
+        // View Booking Details
+        function viewBookingDetails(id, customer, service, address, cleaner, date, price, status) {
+            const content = document.getElementById('customerDetailsContent');
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div class="cleaner-avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">${customer.split(' ').map(n => n[0]).join('')}</div>
+                    <h3 style="color: var(--primary);">${customer}</h3>
+                    <span class="status-badge ${status === 'pending' ? 'pending' : status === 'completed' ? 'completed' : 'cancelled'}">
+                        <i class="fas fa-${status === 'pending' ? 'clock' : status === 'completed' ? 'check' : 'times'}"></i> ${status.charAt(0).toUpperCase() + status.slice(1)}
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${id}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Booking ID</div>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${price}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Price</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-concierge-bell"></i> Service:</strong> ${service}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-map-marker-alt"></i> Address:</strong> ${address}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-user"></i> Cleaner:</strong> ${cleaner}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-calendar"></i> Date:</strong> ${date}
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="admin-btn admin-btn-primary" style="flex: 1;" onclick="approveBooking('${id}')">
+                        <i class="fas fa-check"></i> Approve
+                    </button>
+                    <button class="admin-btn admin-btn-outline" style="flex: 1; border-color: var(--danger); color: var(--danger);" onclick="rejectBooking('${id}')">
+                        <i class="fas fa-times"></i> Reject
+                    </button>
+                </div>
+            `;
+            document.getElementById('customerDetailsModal').style.display = 'flex';
+        }
+
+        // Edit Booking
+        function editBooking(id) {
+            const newService = prompt('Enter new service for ' + id + ':');
+            if (newService) {
+                alert('Booking ' + id + ' updated to: ' + newService);
+                updateAdminActions('Updated booking ' + id + ' - Service: ' + newService);
+            }
+        }
+
+        // Delete Booking
+        function deleteBooking(id, customer) {
+            if (confirm('Are you sure you want to delete booking ' + id + ' for ' + customer + '?')) {
+                alert('Booking ' + id + ' has been deleted.');
+                updateAdminActions('Deleted booking ' + id + ' for ' + customer);
+            }
+        }
+
+        // Approve Booking
+        function approveBooking(id) {
+            alert('Booking ' + id + ' has been approved! Customer will be notified.');
+            closeCustomerDetails();
+            updateAdminActions('Approved booking ' + id);
+        }
+
+        // Reject Booking
+        function rejectBooking(id) {
+            const reason = prompt('Enter reason for rejection:');
+            if (reason) {
+                alert('Booking ' + id + ' has been rejected. Customer will be notified.');
+                closeCustomerDetails();
+                updateAdminActions('Rejected booking ' + id + ' - Reason: ' + reason);
+            }
+        }
+
+        // ============ SERVICE MANAGEMENT ============
+        
+        // View Service Details
+        function viewServiceDetails(id, name, description, price, duration) {
+            alert('Service: ' + name + '\nDescription: ' + description + '\nPrice: ' + price + '\nDuration: ' + duration);
+        }
+
+        // Edit Service
+        function editService(id, name) {
+            const newName = prompt('Edit service name:', name);
+            if (newName && newName !== name) {
+                alert('Service ' + id + ' updated to: ' + newName);
+                updateAdminActions('Updated service ' + id + ' - Name: ' + newName);
+            }
+        }
+
+        // Delete Service
+        function deleteService(id, name) {
+            if (confirm('Are you sure you want to delete service ' + id + ' (' + name + ')?')) {
+                alert('Service ' + id + ' has been deleted.');
+                updateAdminActions('Deleted service ' + id + ' - ' + name);
+            }
+        }
+
+        // ============ REVIEW MANAGEMENT ============
+        
+        // View Review Details
+        function viewReviewDetails(id, customer, cleaner, rating, comment, date) {
+            alert('Review: ' + id + '\nCustomer: ' + customer + '\nCleaner: ' + cleaner + '\nRating: ' + rating + '\nComment: ' + comment + '\nDate: ' + date);
+        }
+
+        // Edit Review
+        function editReview(id) {
+            alert('Edit review ' + id + ' - Feature coming soon!');
+        }
+
+        // Publish Review
+        function publishReview(id) {
+            alert('Review ' + id + ' has been published!');
+            updateAdminActions('Published review ' + id);
+        }
+
+        // ============ CUSTOMER MANAGEMENT ============
+        
+        // View Customer Details
+        function viewCustomerDetails(name) {
+            alert('Viewing customer details for: ' + name);
+        }
+        
+        // Edit Customer
+        function editCustomer(name) {
+            alert('Edit customer ' + name + ' - Feature coming soon!');
+        }
+
+        // Delete Customer
+        function deleteCustomer(name) {
+            if (confirm('Are you sure you want to delete customer ' + name + '?')) {
+                alert('Customer ' + name + ' has been deleted.');
+                updateAdminActions('Deleted customer ' + name);
+            }
+        }
+
+        // ============ JOB APPLICATION MANAGEMENT ============
+
+        function escapeHTML(value) {
+            return String(value || '').replace(/[&<>"']/g, function(char) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[char];
+            });
+        }
+
+        function normalizeJobApplications(applications) {
+            return applications.map((app, index) => ({
+                id: app.id || `APP-${String(index + 1).padStart(3, '0')}`,
+                name: app.name || '',
+                email: app.email || '',
+                phone: app.phone || '',
+                city: app.city || '',
+                experience: app.experience || 'Not specified',
+                availability: app.availability || 'Not specified',
+                message: app.message || '',
+                status: app.status || 'pending',
+                submittedAt: app.submittedAt || new Date().toISOString()
+            }));
+        }
+
+        function getJobApplications() {
+            const cleanerApps = JSON.parse(localStorage.getItem('cleanerApplications') || '[]');
+            const legacyApps = JSON.parse(localStorage.getItem('jobApplications') || '[]');
+            const merged = cleanerApps.length ? cleanerApps : legacyApps;
+            return normalizeJobApplications(merged);
+        }
+
+        function saveJobApplications(applications) {
+            localStorage.setItem('cleanerApplications', JSON.stringify(applications));
+            localStorage.setItem('jobApplications', JSON.stringify(applications));
+        }
+
+        function updateJobApplicationsBadge(applications) {
+            const appBadge = document.getElementById('appBadge');
+            if (!appBadge) return;
+            const pendingCount = applications.filter(app => app.status === 'pending').length;
+            appBadge.textContent = pendingCount;
+            appBadge.style.display = pendingCount ? 'inline-block' : 'none';
+        }
+
+        function getApplicationStatusBadge(status) {
+            const statusMap = {
+                pending: { className: 'pending', icon: 'clock', label: 'Pending' },
+                approved: { className: 'completed', icon: 'check', label: 'Approved' },
+                rejected: { className: 'cancelled', icon: 'times', label: 'Rejected' }
+            };
+            const current = statusMap[status] || statusMap.pending;
+            return `<span class="status-badge ${current.className}"><i class="fas fa-${current.icon}"></i> ${current.label}</span>`;
+        }
+
+        function viewApplicationDetails(id) {
+            const application = getJobApplications().find(app => app.id === id);
+            if (!application) {
+                alert('Application not found.');
+                return;
+            }
+
+            alert(
+                'Cleaner Application: #' + application.id +
+                '\nName: ' + application.name +
+                '\nEmail: ' + application.email +
+                '\nPhone: ' + application.phone +
+                '\nCity/Area: ' + application.city +
+                '\nExperience: ' + application.experience +
+                '\nAvailability: ' + application.availability +
+                '\nStatus: ' + application.status +
+                '\nSubmitted: ' + new Date(application.submittedAt).toLocaleString() +
+                '\n\nMessage:\n' + application.message
+            );
+        }
+
+        function editApplication(id) {
+            viewApplicationDetails(id);
+        }
+
+        function approveApplication(id) {
+            if (!confirm('Are you sure you want to APPROVE this application?')) return;
+            const applications = getJobApplications().map(app => app.id === id ? { ...app, status: 'approved' } : app);
+            saveJobApplications(applications);
+            updateJobApplicationsTable(applications);
+            updateAdminActions('Approved job application #' + id);
+        }
+
+        function rejectApplication(id) {
+            if (!confirm('Are you sure you want to REJECT this application?')) return;
+            const applications = getJobApplications().map(app => app.id === id ? { ...app, status: 'rejected' } : app);
+            saveJobApplications(applications);
+            updateJobApplicationsTable(applications);
+            updateAdminActions('Rejected job application #' + id);
+        }
+
+        function refreshJobApplications(showMessage = true) {
+            const applications = getJobApplications();
+            saveJobApplications(applications);
+            updateJobApplicationsTable(applications);
+            if (showMessage) {
+                alert('Job applications refreshed!');
+            }
+        }
+
+        function updateJobApplicationsTable(applications) {
+            const tbody = document.getElementById('jobApplicationsBody');
+            if (!tbody) return;
+
+            updateJobApplicationsBadge(applications);
+
+            if (!applications.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-light); padding: 2rem;">No cleaner applications submitted yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = applications.map(app => `
+                <tr>
+                    <td>#${escapeHTML(app.id)}</td>
+                    <td>${escapeHTML(app.name)}</td>
+                    <td>${escapeHTML(app.email)}</td>
+                    <td>${escapeHTML(app.phone)}</td>
+                    <td>${escapeHTML(app.experience)}</td>
+                    <td>${new Date(app.submittedAt).toLocaleDateString()}</td>
+                    <td>${getApplicationStatusBadge(app.status)}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn view" title="View Details" onclick="viewApplicationDetails('${app.id}')"><i class="fas fa-eye"></i></button>
+                            ${app.status === 'pending' ? `
+                            <button class="action-btn edit" style="background: rgba(39, 174, 96, 0.1); color: var(--success);" title="Approve" onclick="approveApplication('${app.id}')"><i class="fas fa-check"></i></button>
+                            <button class="action-btn delete" title="Reject" onclick="rejectApplication('${app.id}')"><i class="fas fa-times"></i></button>
+                            ` : `
+                            <button class="action-btn edit" title="View" onclick="editApplication('${app.id}')"><i class="fas fa-file-alt"></i></button>
+                            `}
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ============ PAYMENT MANAGEMENT ============
+        
+        // View Payment Receipt
+        function viewPaymentReceipt(id) {
+            alert('Viewing payment receipt for transaction: ' + id);
+        }
+
+        // Download Receipt
+        function downloadReceipt(id) {
+            alert('Downloading receipt for transaction: ' + id);
+        }
+
+        // Mark Payment Complete
+        function markPaymentComplete(id) {
+            if (confirm('Mark transaction ' + id + ' as completed?')) {
+                alert('Transaction ' + id + ' marked as completed!');
+                updateAdminActions('Marked payment ' + id + ' as completed');
+            }
+        }
+
+        // Search Payments
+        function searchPayments() {
+            const input = document.getElementById('paymentSearch');
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById('paymentsTableBody');
+            const rows = table.getElementsByTagName('tr');
+            
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let found = false;
+                for (let j = 0; j < cells.length; j++) {
+                    if (cells[j].textContent.toLowerCase().indexOf(filter) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+                rows[i].style.display = found ? '' : 'none';
+            }
+        }
+
+        // ============ CLEANER MANAGEMENT ============
+        
+        // Edit Cleaner
+        function editCleaner(name) {
+            alert('Edit cleaner ' + name + ' - Feature coming soon!');
+        }
+
+        // Delete Cleaner
+        function deleteCleaner(name) {
+            if (confirm('Are you sure you want to delete cleaner ' + name + '?')) {
+                alert('Cleaner ' + name + ' has been deleted.');
+                updateAdminActions('Deleted cleaner ' + name);
+            }
+        }
+
+        // ============ ADMIN ACTIONS TRACKING ============
+        
+        function updateAdminActions(action) {
+            const summary = document.getElementById('adminActionSummary');
+            const timestamp = new Date().toLocaleString();
+            summary.innerHTML = '<p><strong>' + timestamp + '</strong>: ' + action + '</p>' + summary.innerHTML;
+        }
+
+        // Sidebar active state
+        document.querySelectorAll('.admin-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                document.querySelectorAll('.admin-menu a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Notification bell click handler
+        function openNotifications() {
+            document.getElementById('notificationsPanel').style.display = 'flex';
+        }
+
+        // Add New button click handler
+        document.querySelector('.admin-btn-primary').addEventListener('click', function() {
+            openAddModal('general');
+        });
+
+        // Add Cleaner button click handler
+        document.querySelectorAll('.admin-btn-primary').forEach(btn => {
+            if (btn.textContent.includes('Add Cleaner')) {
+                btn.addEventListener('click', function() {
+                    openAddModal('cleaner');
+                });
+            }
+        });
+
+        // Search functionality for bookings
+        function searchBookings() {
+            const searchTerm = document.getElementById('bookingSearch').value.toLowerCase();
+            const tbody = document.getElementById('bookingsTableBody');
+            const rows = tbody.querySelectorAll('tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // Cleaner profile data
+        const cleanerProfiles = {
+            'Maria Garcia': {
+                name: 'Maria Garcia',
+                initials: 'MG',
+                email: 'maria.garcia@cleanease.com',
+                phone: '(555) 111-2222',
+                address: '789 Pine Street, Brooklyn, NY 11201',
+                joinDate: 'January 2024',
+                experience: '2 years',
+                jobs: 124,
+                rating: '98%',
+                reviews: 48,
+                services: ['Deep Cleaning', 'Regular Cleaning', 'Move In/Out'],
+                availability: 'Available',
+                hourlyRate: '$25/hr',
+                bio: 'Maria is a highly experienced cleaner with a passion for making homes sparkle. She specializes in deep cleaning and has earned consistently excellent reviews from clients.',
+                picture: '',
+                customerFeedback: [
+                    'Arrived on time and left the house spotless.',
+                    'Very careful and friendly with our family pets.'
+                ]
+            },
+            'David Chen': {
+                name: 'David Chen',
+                initials: 'DC',
+                email: 'david.chen@cleanease.com',
+                phone: '(555) 222-3333',
+                address: '456 Oak Avenue, Queens, NY 11375',
+                joinDate: 'March 2025',
+                experience: '1 year',
+                jobs: 89,
+                rating: '95%',
+                reviews: 36,
+                services: ['Regular Cleaning', 'Window Cleaning'],
+                availability: 'Busy',
+                hourlyRate: '$22/hr',
+                bio: 'David is a detail-oriented cleaner who pays attention to every corner. He is particularly skilled at window cleaning and regular maintenance cleaning.',
+                picture: '',
+                customerFeedback: [
+                    'Excellent communication and very professional.',
+                    'Windows were sparkling and the team was courteous.'
+                ]
+            },
+            'Lisa Brown': {
+                name: 'Lisa Brown',
+                initials: 'LB',
+                email: 'lisa.brown@cleanease.com',
+                phone: '(555) 333-4444',
+                address: '321 Maple Road, Manhattan, NY 10002',
+                joinDate: 'June 2023',
+                experience: '3 years',
+                jobs: 156,
+                rating: '99%',
+                reviews: 52,
+                services: ['Deep Cleaning', 'Regular Cleaning', 'Construction Cleaning', 'Move In/Out'],
+                availability: 'Available',
+                hourlyRate: '$28/hr',
+                bio: 'Lisa is our top-rated cleaner with exceptional attention to detail. She handles all types of cleaning jobs with professionalism and consistently receives 5-star reviews.',
+                picture: '',
+                customerFeedback: [
+                    'Amazing attention to detail and outstanding value.',
+                    'The team was friendly and thorough from start to finish.'
+                ]
+            }
+        };
+
+        // Customer data
+        const customerData = {
+            'John Smith': {
+                name: 'John Smith',
+                email: 'john.smith@email.com',
+                phone: '(555) 123-4567',
+                address: '123 Oak Street, New York, NY 10001',
+                joinDate: 'January 2025',
+                totalBookings: 12,
+                totalSpent: '$1,850',
+                favoriteService: 'Deep Cleaning',
+                lastBooking: 'Apr 28, 2026',
+                status: 'Active'
+            },
+            'Sarah Johnson': {
+                name: 'Sarah Johnson',
+                email: 'sarah.j@email.com',
+                phone: '(555) 234-5678',
+                address: '456 Maple Ave, Brooklyn, NY 11201',
+                joinDate: 'February 2025',
+                totalBookings: 8,
+                totalSpent: '$1,200',
+                favoriteService: 'Regular Cleaning',
+                lastBooking: 'Apr 27, 2026',
+                status: 'Active'
+            },
+            'Mike Wilson': {
+                name: 'Mike Wilson',
+                email: 'mike.wilson@email.com',
+                phone: '(555) 345-6789',
+                address: '789 Pine Road, Queens, NY 11375',
+                joinDate: 'April 2026',
+                totalBookings: 5,
+                totalSpent: '$750',
+                favoriteService: 'Move In/Out',
+                lastBooking: 'Apr 26, 2026',
+                status: 'New'
+            },
+            'Emily Davis': {
+                name: 'Emily Davis',
+                email: 'emily.d@email.com',
+                phone: '(555) 456-7890',
+                address: '321 Elm Street, Manhattan, NY 10002',
+                joinDate: 'November 2024',
+                totalBookings: 15,
+                totalSpent: '$2,400',
+                favoriteService: 'Deep Cleaning',
+                lastBooking: 'Apr 25, 2026',
+                status: 'Active'
+            },
+            'Robert Brown': {
+                name: 'Robert Brown',
+                email: 'robert.b@email.com',
+                phone: '(555) 567-8901',
+                address: '654 Cedar Lane, Bronx, NY 10451',
+                joinDate: 'March 2026',
+                totalBookings: 3,
+                totalSpent: '$450',
+                favoriteService: 'Regular Cleaning',
+                lastBooking: 'Apr 24, 2026',
+                status: 'New'
+            }
+        };
+
+        // View Cleaner Profile
+        function viewCleanerProfile(name) {
+            const cleaner = cleanerProfiles[name];
+            if (!cleaner) return;
+
+            const avatarHtml = cleaner.picture ?
+                `<img src="${cleaner.picture}" alt="${cleaner.name}" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem; display: block;">` :
+                `<div class="cleaner-avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 1rem;">${cleaner.initials}</div>`;
+
+            const feedbackHtml = cleaner.customerFeedback && cleaner.customerFeedback.length > 0 ?
+                cleaner.customerFeedback.map(item => `<p style="color: var(--text-light); margin: 0.35rem 0; padding: 0.75rem; background: var(--bg-light); border-radius: 10px;">${item}</p>`).join('') :
+                `<p style="color: var(--text-light);">No client feedback available yet.</p>`;
+
+            const content = document.getElementById('cleanerProfileContent');
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    ${avatarHtml}
+                    <h3 style="color: var(--primary);">${cleaner.name}</h3>
+                    <p style="color: var(--text-light);">${cleaner.email}</p>
+                    <span class="status-badge ${cleaner.availability === 'Available' ? 'completed' : 'pending'}" style="margin-top: 0.5rem;">
+                        <i class="fas fa-circle"></i> ${cleaner.availability}
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${cleaner.jobs}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Total Jobs</div>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${cleaner.rating}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Rating</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-phone"></i> Phone:</strong> ${cleaner.phone}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-map-marker-alt"></i> Address:</strong> ${cleaner.address}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-calendar"></i> Joined:</strong> ${cleaner.joinDate}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-clock"></i> Experience:</strong> ${cleaner.experience}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-dollar-sign"></i> Hourly Rate:</strong> ${cleaner.hourlyRate}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-concierge-bell"></i> Services:</strong><br>
+                    ${cleaner.services.map(s => `<span class="status-badge completed" style="margin: 0.25rem 0.25rem 0.25rem 0;">${s}</span>`).join('')}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-comment"></i> Bio:</strong>
+                    <p style="color: var(--text-light); margin-top: 0.5rem;">${cleaner.bio}</p>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-star"></i> Client Feedback:</strong>
+                    <div style="margin-top: 0.75rem;">${feedbackHtml}</div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="admin-btn admin-btn-primary" style="flex: 1;" onclick="alert('Edit functionality coming soon!')">
+                        <i class="fas fa-edit"></i> Edit Profile
+                    </button>
+                    <button class="admin-btn admin-btn-outline" style="flex: 1;" onclick="closeCleanerProfile();">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `;
+            document.getElementById('cleanerProfileModal').style.display = 'flex';
+        }
+
+        function closeCleanerProfile() {
+            document.getElementById('cleanerProfileModal').style.display = 'none';
+        }
+
+        // View Customer Details
+        function viewCustomerDetails(name) {
+            const customer = customerData[name];
+            if (!customer) return;
+
+            const content = document.getElementById('customerDetailsContent');
+            content.innerHTML = `
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div class="cleaner-avatar" style="width: 80px; height: 80px; font-size: 2rem; margin: 0 auto 1rem; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">${customer.name.split(' ').map(n => n[0]).join('')}</div>
+                    <h3 style="color: var(--primary);">${customer.name}</h3>
+                    <span class="status-badge ${customer.status === 'Active' ? 'completed' : 'pending'}">
+                        <i class="fas fa-check"></i> ${customer.status}
+                    </span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${customer.totalBookings}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Total Bookings</div>
+                    </div>
+                    <div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${customer.totalSpent}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-light);">Total Spent</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-envelope"></i> Email:</strong> ${customer.email}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-phone"></i> Phone:</strong> ${customer.phone}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-map-marker-alt"></i> Address:</strong> ${customer.address}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-calendar"></i> Joined:</strong> ${customer.joinDate}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-concierge-bell"></i> Favorite Service:</strong> ${customer.favoriteService}
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-clock"></i> Last Booking:</strong> ${customer.lastBooking}
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button class="admin-btn admin-btn-primary" style="flex: 1;" onclick="alert('Edit functionality coming soon!')">
+                        <i class="fas fa-edit"></i> Edit Customer
+                    </button>
+                    <button class="admin-btn admin-btn-outline" style="flex: 1;" onclick="closeCustomerDetails();">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `;
+            document.getElementById('customerDetailsModal').style.display = 'flex';
+        }
+
+        function closeCustomerDetails() {
+            document.getElementById('customerDetailsModal').style.display = 'none';
+        }
+
+        function previewAdminImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('adminProfilePicturePreview');
+            const img = preview.querySelector('img');
+
+            if (!file) {
+                preview.style.display = 'none';
+                img.src = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                img.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Search Customers
+        function searchCustomers() {
+            const searchTerm = document.getElementById('customerSearch').value.toLowerCase();
+            const tbody = document.getElementById('customersTableBody');
+            const rows = tbody.querySelectorAll('tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        // Open Add Modal
+        function openAddModal(type) {
+            const modal = document.getElementById('addModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalContent = document.getElementById('modalContent');
+
+            if (type === 'cleaner') {
+                modalTitle.innerHTML = '<i class="fas fa-user-plus"></i> Add New Cleaner';
+                modalContent.innerHTML = `
+                    <form onsubmit="event.preventDefault(); addCleaner();">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Full Name *</label>
+                            <input type="text" id="cleanerName" required placeholder="Enter cleaner name" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Email *</label>
+                            <input type="email" id="cleanerEmail" required placeholder="cleaner@email.com" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Phone *</label>
+                            <input type="tel" id="cleanerPhone" required placeholder="(555) 123-4567" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Address</label>
+                            <input type="text" id="cleanerAddress" placeholder="Full address" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Experience</label>
+                            <select id="cleanerExperience" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="Less than 1 year">Less than 1 year</option>
+                                <option value="1 year">1 year</option>
+                                <option value="2 years">2 years</option>
+                                <option value="3 years">3 years</option>
+                                <option value="5+ years">5+ years</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Hourly Rate ($)</label>
+                            <input type="number" id="cleanerRate" placeholder="25" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Services (comma separated)</label>
+                            <input type="text" id="cleanerServices" placeholder="Deep Cleaning, Regular Cleaning" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <button type="submit" class="admin-btn admin-btn-primary" style="width: 100%;">
+                            <i class="fas fa-plus"></i> Add Cleaner
+                        </button>
+                    </form>
+                `;
+            } else if (type === 'service') {
+                modalTitle.innerHTML = '<i class="fas fa-concierge-bell"></i> Add New Service';
+                modalContent.innerHTML = `
+                    <form onsubmit="event.preventDefault(); addService();">
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Service Name *</label>
+                            <input type="text" id="serviceName" required placeholder="Enter service name" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Description *</label>
+                            <textarea id="serviceDescription" required placeholder="Describe the service" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px; min-height: 80px;"></textarea>
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Price Range</label>
+                            <input type="text" id="servicePrice" placeholder="$80 - $150" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Duration</label>
+                            <input type="text" id="serviceDuration" placeholder="2-3 hours" style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 8px;">
+                        </div>
+                        <button type="submit" class="admin-btn admin-btn-primary" style="width: 100%;">
+                            <i class="fas fa-plus"></i> Add Service
+                        </button>
+                    </form>
+                `;
+            } else {
+                modalTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Add New';
+                modalContent.innerHTML = `
+                    <p>Select what you want to add:</p>
+                    <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                        <button class="admin-btn admin-btn-primary" onclick="closeAddModal(); openAddModal('cleaner');">
+                            <i class="fas fa-user-plus"></i> Add Cleaner
+                        </button>
+                        <button class="admin-btn admin-btn-outline" onclick="closeAddModal(); openAddModal('service');">
+                            <i class="fas fa-concierge-bell"></i> Add Service
+                        </button>
+                    </div>
+                `;
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        function addCleaner() {
+            const name = document.getElementById('cleanerName').value;
+            const email = document.getElementById('cleanerEmail').value;
+            const phone = document.getElementById('cleanerPhone').value;
+            const address = document.getElementById('cleanerAddress').value;
+            const experience = document.getElementById('cleanerExperience').value;
+            const rate = document.getElementById('cleanerRate').value;
+            const services = document.getElementById('cleanerServices').value;
+
+            alert('New cleaner added successfully!\n\nName: ' + name + '\nEmail: ' + email + '\nPhone: ' + phone + '\nExperience: ' + experience + '\nRate: $' + rate + '/hr\nServices: ' + services);
+            
+            closeAddModal();
+            updateAdminActions('Added new cleaner: ' + name);
+        }
+
+        function addService() {
+            const name = document.getElementById('serviceName').value;
+            const description = document.getElementById('serviceDescription').value;
+            const price = document.getElementById('servicePrice').value;
+            const duration = document.getElementById('serviceDuration').value;
+
+            alert('New service added successfully!\n\nService: ' + name + '\nDescription: ' + description + '\nPrice: ' + price + '\nDuration: ' + duration);
+            
+            closeAddModal();
+            updateAdminActions('Added new service: ' + name);
+        }
+
+        function closeNotifications() {
+            document.getElementById('notificationsPanel').style.display = 'none';
+        }
+
+        function markAllAsRead() {
+            alert('All notifications marked as read!');
+            closeNotifications();
+        }
+
+        function saveNotificationSettings() {
+            alert('Notification settings saved!');
+        }
+
+        function saveAccountSettings() {
+            alert('Account settings updated!');
+        }
+
+        function saveBusinessSettings() {
+            alert('Business settings saved!');
+        }
+
+        function savePaymentSettings() {
+            alert('Payment methods updated successfully!');
+        }
+    </script>
+          
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: cleanease_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: cleanease_db
+      MYSQL_USER: cleanease_user
+      MYSQL_PASSWORD: cleanease_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - cleanease_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Flask Backend API
+  api:
+    build: .
+    container_name: cleanease_api
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: your-production-secret-key-change-this
+      JWT_SECRET_KEY: your-jwt-secret-key-change-this
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: cleanease_user
+      DB_PASSWORD: cleanease_pass
+      DB_NAME: cleanease_db
+      CORS_ORIGINS: http://localhost:3000,http://localhost:8080
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - cleanease_network
+    command: >
+      sh -c "
+        echo 'Waiting for database...' &&
+        sleep 10 &&
+        python init_db.py &&
+        gunicorn -w 4 -b 0.0.0.0:5000 --timeout 120 app:app
+      "
+
+  # Nginx (Optional - for production)
+  nginx:
+    image: nginx:alpine
+    container_name: cleanease_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - api
+    networks:
+      - cleanease_network
+
+volumes:
+  mysql_data:
+
+networks:
+  cleanease_network:
+    driver: bridge

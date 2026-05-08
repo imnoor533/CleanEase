@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - CleanEase</title>
+
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+        
+        .contact-info {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .contact-form {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px var(--shadow);
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: start;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-light), var(--accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+        }
+        
+        textarea {
+            min-height: 120px;
+        }
+        
+        @media (max-width: 768px) {
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <div class="logo"><a href="index.html">CleanEase</a></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">Services ▼</a>
+                    <div class="dropdown-content">
+                        <a href="regular-cleaning.html">Regular House Cleaning</a>
+                        <a href="deep-cleaning.html">Deep Cleaning</a>
+                        <a href="move-cleaning.html">Move In/Out Cleaning</a>
+                        <a href="window-cleaning.html">Window Cleaning</a>
+                        <a href="construction-cleaning.html">Post-Construction Cleaning</a>
+                        <a href="office cleaning.html">Office Cleaning</a>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="dropbtn">About Us ▼</a>
+                    <div class="dropdown-content">
+                        <a href="about.html">Our Story</a>
+                        <a href="gallery.html">Gallery</a>
+                        <a href="our-team.html">Our Cleaners</a>
+                    </div>
+                </li>
+                <li><a href="pricing.html">Pricing</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+            </ul>
+            <a href="booking.html" class="cta-button">Book Now</a>
+        </nav>
+    </header>
+
+    <div class="page-header">
+        <h1>Contact Us</h1>
+        <p>We're here to answer your questions and schedule your service</p>
+    </div>
+
+    <section class="contact-container">
+        <div class="contact-info">
+            <h2 style="font-family: 'Crimson Pro', serif; color: var(--primary); margin-bottom: 2rem;">Get In Touch</h2>
+
+            <div class="info-item">
+                <div class="info-icon">📞</div>
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Phone</h3>
+                    <p style="color: var(--text-light);">(555) 123-4567</p>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">Mon-Sat: 8AM - 8PM</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">✉️</div>
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Email</h3>
+                    <p style="color: var(--text-light);">info@cleanease.com</p>
+                    <p style="color: var(--text-light); font-size: 0.9rem;">We reply within 24 hours</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">📍</div>
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Address</h3>
+                    <p style="color: var(--text-light);">123 Clean Street, Suite 100</p>
+                    <p style="color: var(--text-light);">Seattle, WA 98101</p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">⏰</div>
+                <div>
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Business Hours</h3>
+                    <p style="color: var(--text-light);">Monday - Friday: 8AM - 8PM</p>
+                    <p style="color: var(--text-light);">Saturday: 9AM - 6PM</p>
+                    <p style="color: var(--text-light);">Sunday: Closed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="contact-form">
+            <h2 style="font-family: 'Crimson Pro', serif; color: var(--primary); margin-bottom: 2rem;">Send Us a Message</h2>
+
+            <form onsubmit="handleContact(event)">
+                <div class="form-group">
+                    <label for="contactName">Name *</label>
+                    <input type="text" id="contactName" required placeholder="Your Name">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactEmail">Email *</label>
+                    <input type="email" id="contactEmail" required placeholder="your@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactPhone">Phone</label>
+                    <input type="tel" id="contactPhone" placeholder="(555) 123-4567">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactSubject">Subject *</label>
+                    <input type="text" id="contactSubject" required placeholder="How can we help?">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactMessage">Message *</label>
+                    <textarea id="contactMessage" required placeholder="Tell us more about your cleaning needs..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to Book?</h2>
+            <p>Schedule your cleaning service online now</p>
+            <a href="booking.html" class="cta-button-large">Book Online</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>CleanEase</h3>
+                <p>Professional cleaning services you can trust.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="booking.html">Book Now</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li>📞 (555) 123-4567</li>
+                    <li>✉️ info@CleanEase.com</li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/api.js"></script>
+    <script>
+        const API_BASE_URL = window.CLEANEASE_API_BASE_URL;
+
+        async function handleContact(e) {
+            e.preventDefault();
+
+            const submitBtn = e.target.querySelector('.submit-btn');
+            const formData = {
+                name: document.getElementById('contactName').value.trim(),
+                email: document.getElementById('contactEmail').value.trim(),
+                phone: document.getElementById('contactPhone').value.trim(),
+                subject: document.getElementById('contactSubject').value.trim(),
+                message: document.getElementById('contactMessage').value.trim()
+            };
+
+            try {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Sending...';
+
+                const response = await fetch(`${API_BASE_URL}/contact/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert('Thank you for your message! We will get back to you within 24 hours.');
+                    e.target.reset();
+                } else {
+                    alert(result.error || 'Message failed. Please try again.');
+                }
+            } catch (error) {
+                console.error('Contact error:', error);
+                alert('An error occurred. Please make sure the backend is running.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+            }
+        }
+    </script>
+</body>
+
+</html>

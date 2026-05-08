@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | CleanEase</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <style>
+         :root {
+            --bg: #f3f5f9;
+            --card: #ffffff;
+            --title: #10243b;
+            --text: #4b5563;
+            --primary: #1a3a52;
+            --primary-soft: #2c5573;
+            --accent: #d4a574;
+            --shadow: rgba(26, 58, 82, 0.12);
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef4fb 0%, #f9fafc 100%);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .auth-panel {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 28px;
+            background: var(--card);
+            box-shadow: 0 20px 60px var(--shadow);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+        
+        .auth-hero {
+            padding: 3rem 2.5rem;
+            background: linear-gradient(135deg, #091c32 0%, #1a3a52 100%);
+            color: #fff;
+            text-align: center;
+        }
+        
+        .auth-hero h1 {
+            font-size: 2.25rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .auth-hero p {
+            color: rgba(255, 255, 255, 0.82);
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+        
+        .auth-form {
+            padding: 2.5rem;
+        }
+        
+        .auth-form h2 {
+            color: var(--title);
+            margin-bottom: 0.5rem;
+            font-size: 1.75rem;
+        }
+        
+        .auth-form p.description {
+            color: var(--text);
+            margin-bottom: 1.75rem;
+            line-height: 1.75;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--title);
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 1rem 1.1rem;
+            border-radius: 14px;
+            border: 1px solid #d7dfea;
+            background: #f8fbff;
+            transition: border-color 0.25s ease;
+            font-size: 1rem;
+            color: var(--title);
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 58, 82, 0.08);
+        }
+        
+        .auth-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        
+        .auth-options label {
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+            color: var(--text);
+            gap: 0.5rem;
+        }
+        
+        .auth-options a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .submit-button {
+            width: 100%;
+            padding: 1rem 1.1rem;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-soft));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 14px 30px rgba(26, 58, 82, 0.18);
+        }
+        
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(26, 58, 82, 0.24);
+        }
+        
+        .small-note {
+            text-align: center;
+            color: var(--text);
+            margin-top: 1.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .small-note a {
+            color: var(--accent);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+        
+        @media (max-width: 700px) {
+            body {
+                padding: 1rem;
+            }
+            .auth-panel {
+                box-shadow: 0 14px 40px rgba(26, 58, 82, 0.12);
+            }
+            .auth-hero {
+                padding: 2rem;
+            }
+            .auth-form {
+                padding: 1.75rem;
+            }
+            .auth-hero h1 {
+                font-size: 1.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-panel">
+        <div class="auth-hero">
+            <h1>Admin Login</h1>
+            <p>Secure access for CleanEase administrators. Use your company credentials to manage bookings, customers, and staff.</p>
+        </div>
+        <div class="auth-form">
+            <h2>Welcome back, Admin</h2>
+            <p class="description">Sign in with your admin account to open the CleanEase control panel.</p>
+
+            <div class="error-message" id="errorMsg"></div>
+
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="admin-email">Email address</label>
+                    <input id="admin-email" name="email" type="email" placeholder="admin@cleanease.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input id="admin-password" name="password" type="password" placeholder="Enter password" required>
+                </div>
+                <div class="auth-options">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="#">Forgot password?</a>
+                </div>
+                <button type="submit" class="submit-button">Login as Admin</button>
+            </form>
+            <p class="small-note">Not an admin? <a href="login.html">Go to client login</a> or <a href="cleaner-login.html">Cleaner login</a>.</p>
+        </div>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script>
+        const API_BASE = `${window.CLEANEASE_API_BASE_URL}/auth`;
+
+        const existingToken = window.getCleanEaseToken();
+        const existingRole = localStorage.getItem('userRole');
+        if (existingToken && existingRole === 'admin') {
+            window.location.href = '../admin.html';
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const email = form.email.value.trim();
+            const password = form.password.value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (!email || !password) {
+                showError('Please provide both email and password.');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Admin login failed.');
+                }
+
+                window.storeCleanEaseSession(result);
+
+                // Redirect to admin dashboard
+                window.location.href = '../admin.html';
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMsg');
+            errorMsg.textContent = message;
+            errorMsg.style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
